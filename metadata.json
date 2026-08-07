@@ -1,0 +1,6 @@
+{
+  "name": "CampusVoice",
+  "description": "CampusVoice is an official campus grievance and complaint management portal featuring AI complaint drafting, status tracking, department routing, and admin resolution tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
