@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
@@ -5,6 +6,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { MOCK_COMPLAINTS, MOCK_FAQS, DEPARTMENTS } from './src/data/mockData.js';
 
 const app = express();
+
 const PORT = process.env.PORT || 3000;
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -19,7 +21,7 @@ let faqsStore = [...MOCK_FAQS];
 
 // Seeded users store (Admin details pre-configured)
 let usersStore = [
-   ...(ADMIN_EMAIL && ADMIN_PASSWORD
+  ...(ADMIN_EMAIL && ADMIN_PASSWORD
     ? [{
         id: "u-admin-001",
         name: "CampusVoice Admin",
@@ -29,6 +31,7 @@ let usersStore = [
         department: "Administration",
       }]
     : []),
+
   {
     id: 'u-student-1',
     name: 'Ananya Sharma',
@@ -141,12 +144,17 @@ app.post('/api/auth/signup', (req, res) => {
 
   if (role === 'admin') {
     // Admin signup requires security code verification
-    if (!adminSecurityCode || adminSecurityCode.trim() !== 'process.env.ADMIN_SECURITY_CODE') {
-      return res.status(403).json({
-        success: false,
-        message: 'Invalid Admin Security Code. Official admin accounts require an authorized Security Authorization Code.',
-      });
-    }
+      if (
+        !ADMIN_SECURITY_CODE ||
+        !adminSecurityCode ||
+        adminSecurityCode.trim() !== ADMIN_SECURITY_CODE
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: 'Invalid Admin Security Code. Official admin accounts require an authorized Security Authorization Code.',
+        });
+      }
+    
 
     const newAdmin = {
       id: `u-admin-${Date.now()}`,
@@ -564,7 +572,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server listening on http://localhost:3000`);
+    console.log(`Server listening on http://0.0.0.0:${PORT}`);
   });
 }
 
