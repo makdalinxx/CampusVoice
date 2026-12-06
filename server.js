@@ -5,7 +5,11 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { MOCK_COMPLAINTS, MOCK_FAQS, DEPARTMENTS } from './src/data/mockData.js';
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_SECURITY_CODE = process.env.ADMIN_SECURITY_CODE;
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -15,14 +19,16 @@ let faqsStore = [...MOCK_FAQS];
 
 // Seeded users store (Admin details pre-configured)
 let usersStore = [
-  {
-    id: 'u-admin-1',
-    name: 'Admin CampusVoice',
-    email: 'admin@campusvoice.edu',
-    password: 'AdminSecret2026!',
-    role: 'admin',
-    department: 'Grievance Committee Cell',
-  },
+   ...(ADMIN_EMAIL && ADMIN_PASSWORD
+    ? [{
+        id: "u-admin-001",
+        name: "CampusVoice Admin",
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
+        role: "admin",
+        department: "Administration",
+      }]
+    : []),
   {
     id: 'u-student-1',
     name: 'Ananya Sharma',
@@ -135,7 +141,7 @@ app.post('/api/auth/signup', (req, res) => {
 
   if (role === 'admin') {
     // Admin signup requires security code verification
-    if (!adminSecurityCode || adminSecurityCode.trim() !== 'ADMIN2026') {
+    if (!adminSecurityCode || adminSecurityCode.trim() !== 'process.env.ADMIN_SECURITY_CODE') {
       return res.status(403).json({
         success: false,
         message: 'Invalid Admin Security Code. Official admin accounts require an authorized Security Authorization Code.',
@@ -558,7 +564,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Server listening on http://localhost:3000`);
   });
 }
 
